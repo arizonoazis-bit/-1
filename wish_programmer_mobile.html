@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b0b12">
+<title>Программатор Желаний</title>
+<link rel="stylesheet" href="css/shared.css">
+<style>
+  /* ── MOBILE-SPECIFIC ─────────────────────────────────── */
+  body { overscroll-behavior: none; }
+
+  .app {
+    position: relative; z-index: 1;
+    padding: 0 16px env(safe-area-inset-bottom, 16px);
+    padding-bottom: 140px;
+    min-height: 100dvh;
+  }
+
+  header { padding: 48px 0 24px; }
+
+  .logo-mark { width: 48px; height: 48px; margin-bottom: 14px; }
+
+  h1 { font-size: 28px; letter-spacing: .1em; }
+
+  .subtitle { font-size: 10px; }
+
+  .motivational { margin: 16px 0; padding: 14px 18px; }
+  .motivational-text { font-size: 16px; }
+
+  .countdown-banner {
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    border-radius: 14px;
+    gap: 12px;
+  }
+  .countdown-icon { font-size: 22px; }
+  .countdown-days { font-size: 18px; }
+  .countdown-days span { font-size: 28px; }
+
+  /* ── tab switcher (mobile UX) ─────────────────────────── */
+  .tab-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 4px;
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 10px;
+    background: none;
+    border: none;
+    border-radius: 9px;
+    color: var(--text-muted);
+    font-family: 'Tenor Sans', sans-serif;
+    font-size: 12px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background .2s, color .2s;
+  }
+  .tab-btn.active {
+    background: rgba(201,168,76,.12);
+    color: var(--gold-light);
+  }
+
+  /* panels shown/hidden by tab */
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .panel { border-radius: 14px; padding: 20px; }
+  .panel-title { font-size: 10px; }
+
+  .wish-input { height: 72px; font-size: 15px; }
+
+  .wishes-list { max-height: calc(100dvh - 420px); overflow-y: auto; }
+
+  /* ── CTA (mobile) ─────────────────────────────────────── */
+  .cta-wrap { padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .cta-btn  { font-size: 12px; padding: 16px 24px; }
+  .cta-sub  { font-size: 10px; }
+
+  /* ── modal (mobile full-ish) ──────────────────────────── */
+  .modal {
+    padding: 28px 22px;
+    border-radius: 18px;
+    margin: 0 0 env(safe-area-inset-bottom, 0px);
+  }
+  .modal-star  { font-size: 40px; }
+  .modal-title { font-size: 22px; }
+  .modal-price { font-size: 30px; }
+
+  /* ── toast (mobile top-center) ────────────────────────── */
+  .toast {
+    top: calc(16px + env(safe-area-inset-top, 0px));
+    left: 16px; right: 16px;
+    max-width: none;
+    text-align: center;
+    transform: translateY(-120%);
+  }
+  .toast.show { transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="stars"></div>
+<div class="nebula"></div>
+
+<div class="app">
+  <header>
+    <div class="logo-mark">
+      <svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="28" cy="28" r="27" stroke="rgba(201,168,76,0.3)" stroke-width="1"/>
+        <path d="M28 8 L31 22 L45 22 L34 31 L38 45 L28 36 L18 45 L22 31 L11 22 L25 22 Z"
+              fill="rgba(201,168,76,0.15)" stroke="#c9a84c" stroke-width="1" stroke-linejoin="round"/>
+        <circle cx="28" cy="28" r="3" fill="#c9a84c"/>
+      </svg>
+    </div>
+    <h1>Программатор Желаний</h1>
+    <div class="subtitle">Запусти силу намерения</div>
+    <div id="subscribed-badge" style="display:none">
+      <div class="subscribed-badge">✦ Активировано</div>
+    </div>
+  </header>
+
+  <div class="motivational">
+    <div class="motivational-text" id="motivational-text">Каждое желание уже начало своё путешествие к тебе</div>
+  </div>
+
+  <div class="countdown-banner" id="countdown-banner" style="display:none">
+    <div class="countdown-icon">🔔</div>
+    <div class="countdown-info">
+      <div class="countdown-label">До исполнения</div>
+      <div class="countdown-days"><span id="days-left">—</span> дней</div>
+    </div>
+  </div>
+
+  <!-- Tab switcher -->
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('input', this)">✦ Желание</button>
+    <button class="tab-btn"       onclick="switchTab('list',  this)">📋 Список</button>
+  </div>
+
+  <!-- Input tab -->
+  <div class="tab-panel active" id="tab-input">
+    <div class="panel">
+      <div class="panel-title">Введи своё желание</div>
+      <div class="wish-input-wrap">
+        <textarea class="wish-input" id="wish-input"
+          placeholder="Напиши своё желание..." maxlength="200"></textarea>
+      </div>
+      <button class="add-btn" onclick="addWish()">✦ Запрограммировать</button>
+      <div class="wish-counter" id="wish-counter">0 / 10 желаний</div>
+    </div>
+  </div>
+
+  <!-- List tab -->
+  <div class="tab-panel" id="tab-list">
+    <div class="panel">
+      <div class="panel-title">Твои желания</div>
+      <div class="wishes-list" id="wishes-list">
+        <div class="empty-state">
+          <div class="empty-state-icon">🌟</div>
+          <div class="empty-state-text">Твои желания появятся здесь</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CTA -->
+<div class="cta-wrap">
+  <div class="cta-inner">
+    <button class="cta-btn" onclick="openModal()">
+      <span class="cta-btn-icon">🔥</span> Узнать путь к исполнению
+    </button>
+    <div class="cta-sub">Активирует процесс достижения · 1$ / месяц</div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-star">✨</div>
+    <div class="modal-title">Активируй своё желание</div>
+    <div class="modal-body">
+      Ты уже сделал первый шаг — записал желание. Теперь запусти процесс достижения:
+    </div>
+    <ul class="features-list">
+      <li>Персональный маршрут к каждому желанию</li>
+      <li>Ежедневные напоминания и аффирмации</li>
+      <li>Особые послания в ключевые моменты</li>
+      <li>Трекер прогресса и точки роста</li>
+    </ul>
+    <div class="modal-price">$1</div>
+    <div class="modal-price-sub">в месяц · отмена в любой момент</div>
+    <a href="https://boosty.to/novmirmeta/purchase/3853179?ssource=DIRECT&share=subscription_link"
+       target="_blank" rel="noopener" style="display:block;text-decoration:none;">
+      <button class="modal-btn" onclick="subscribe()">✦ Активировать путь</button>
+    </a>
+    <div class="modal-disclaimer">
+      Подписка повышает вероятность исполнения желания — за счёт фокуса, намерения
+      и ежедневного напоминания о цели.
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <span class="toast-icon">🔔</span><span id="toast-text"></span>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+  function switchTab(name, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // after adding a wish, auto-switch to list
+  const _origAddWish = addWish;
+  window.addWish = function() {
+    _origAddWish();
+    const listBtn = document.querySelector('.tab-btn:nth-child(2)');
+    if (listBtn) switchTab('list', listBtn);
+  };
+</script>
+</body>
+</html>

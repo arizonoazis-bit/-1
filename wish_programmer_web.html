@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Программатор Желаний</title>
+<link rel="stylesheet" href="css/shared.css">
+<style>
+  /* ── WEB-SPECIFIC layout ──────────────────────────────── */
+  .app {
+    position: relative; z-index: 1;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 32px 120px;
+    min-height: 100vh;
+  }
+
+  header { padding: 56px 0 36px; }
+
+  .motivational { margin: 24px 0; }
+
+  .countdown-banner { margin-bottom: 28px; }
+
+  /* two-column grid on wide screens */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  @media (max-width: 700px) {
+    .main-grid { grid-template-columns: 1fr; }
+    .app { padding: 0 16px 110px; }
+  }
+
+  /* taller textarea on desktop */
+  .wish-input { height: 90px; font-size: 15px; }
+
+  /* wishes list scrolls if many */
+  .wishes-list { max-height: 480px; overflow-y: auto; padding-right: 4px; }
+  .wishes-list::-webkit-scrollbar { width: 4px; }
+  .wishes-list::-webkit-scrollbar-track { background: transparent; }
+  .wishes-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<div class="stars"></div>
+<div class="nebula"></div>
+
+<div class="app">
+  <header>
+    <div class="logo-mark">
+      <svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="28" cy="28" r="27" stroke="rgba(201,168,76,0.3)" stroke-width="1"/>
+        <path d="M28 8 L31 22 L45 22 L34 31 L38 45 L28 36 L18 45 L22 31 L11 22 L25 22 Z"
+              fill="rgba(201,168,76,0.15)" stroke="#c9a84c" stroke-width="1" stroke-linejoin="round"/>
+        <circle cx="28" cy="28" r="3" fill="#c9a84c"/>
+      </svg>
+    </div>
+    <h1>Программатор Желаний</h1>
+    <div class="subtitle">Запусти силу намерения</div>
+    <div id="subscribed-badge" style="display:none">
+      <div class="subscribed-badge">✦ Активировано</div>
+    </div>
+  </header>
+
+  <div class="motivational">
+    <div class="motivational-text" id="motivational-text">Каждое желание уже начало своё путешествие к тебе</div>
+  </div>
+
+  <div class="countdown-banner" id="countdown-banner" style="display:none">
+    <div class="countdown-icon">🔔</div>
+    <div class="countdown-info">
+      <div class="countdown-label">До исполнения главного желания</div>
+      <div class="countdown-days"><span id="days-left">—</span> дней</div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="panel">
+      <div class="panel-title">Введи своё желание</div>
+      <div class="wish-input-wrap">
+        <textarea class="wish-input" id="wish-input"
+          placeholder="Напиши своё желание..." maxlength="200"></textarea>
+      </div>
+      <button class="add-btn" onclick="addWish()">✦ Запрограммировать</button>
+      <div class="wish-counter" id="wish-counter">0 / 10 желаний</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Твои желания</div>
+      <div class="wishes-list" id="wishes-list">
+        <div class="empty-state">
+          <div class="empty-state-icon">🌟</div>
+          <div class="empty-state-text">Твои желания появятся здесь</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CTA -->
+<div class="cta-wrap">
+  <div class="cta-inner">
+    <button class="cta-btn" onclick="openModal()">
+      <span class="cta-btn-icon">🔥</span> Узнать путь к исполнению
+    </button>
+    <div class="cta-sub">Активирует процесс достижения · 1$ / месяц</div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-star">✨</div>
+    <div class="modal-title">Активируй своё желание</div>
+    <div class="modal-body">
+      Ты уже сделал первый шаг — записал желание. Теперь запусти процесс достижения:
+    </div>
+    <ul class="features-list">
+      <li>Персональный маршрут к каждому желанию</li>
+      <li>Ежедневные напоминания и аффирмации</li>
+      <li>Особые послания в ключевые моменты</li>
+      <li>Трекер прогресса и точки роста</li>
+    </ul>
+    <div class="modal-price">$1</div>
+    <div class="modal-price-sub">в месяц · отмена в любой момент</div>
+    <a href="https://boosty.to/novmirmeta/purchase/3853179?ssource=DIRECT&share=subscription_link"
+       target="_blank" rel="noopener" style="display:block;text-decoration:none;">
+      <button class="modal-btn" onclick="subscribe()">✦ Активировать путь</button>
+    </a>
+    <div class="modal-disclaimer">
+      Подписка повышает вероятность исполнения желания — за счёт фокуса, намерения
+      и ежедневного напоминания о цели.
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <span class="toast-icon">🔔</span><span id="toast-text"></span>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
